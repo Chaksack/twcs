@@ -27,7 +27,9 @@ const dirname = path.dirname(filename)
 const webUrl = process.env.WEB_URL || 'http://localhost:3000'
 
 export default buildConfig({
-  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || '',
+  // Falls back to the deployment's own URL on Vercel preview builds.
+  serverURL:
+    process.env.PAYLOAD_PUBLIC_SERVER_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''),
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' · TWCS admin' },

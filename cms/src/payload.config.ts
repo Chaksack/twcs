@@ -1,0 +1,70 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+import { Events } from './collections/Events'
+import { Sessions } from './collections/Sessions'
+import { SupportNeeds } from './collections/SupportNeeds'
+import { TeamMembers } from './collections/TeamMembers'
+import { VolunteerRoles } from './collections/VolunteerRoles'
+import { Partners } from './collections/Partners'
+import { Reports } from './collections/Reports'
+import { ContactMessages, NewsletterSignups, VolunteerApplications } from './collections/Submissions'
+import { SiteSettings } from './globals/SiteSettings'
+import { HomePage } from './globals/HomePage'
+import { AboutPage } from './globals/AboutPage'
+import { Donations } from './globals/Donations'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const webUrl = process.env.WEB_URL || 'http://localhost:3000'
+
+export default buildConfig({
+  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || '',
+  admin: {
+    user: Users.slug,
+    meta: { titleSuffix: ' · TWCS admin' },
+    importMap: { baseDir: path.resolve(dirname) },
+  },
+  cors: [webUrl],
+  csrf: [webUrl],
+  collections: [
+    Events,
+    Sessions,
+    SupportNeeds,
+    TeamMembers,
+    VolunteerRoles,
+    Partners,
+    Reports,
+    Media,
+    VolunteerApplications,
+    ContactMessages,
+    NewsletterSignups,
+    Users,
+  ],
+  globals: [HomePage, AboutPage, SiteSettings, Donations],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URL || '' },
+    // Production schema changes go through migrations (see README).
+    push: process.env.NODE_ENV !== 'production',
+  }),
+  sharp,
+  plugins: [
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: { disablePayloadAccessControl: true } },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      clientUploads: true,
+    }),
+  ],
+})

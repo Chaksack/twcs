@@ -48,3 +48,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# keys written by scripts/push-content.mjs
+.website-key.local

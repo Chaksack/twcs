@@ -67,24 +67,36 @@ Push this repository to GitHub, then create **two Vercel projects** from it.
    Use the *pooled* Neon connection string for `DATABASE_URL`.
 3. Environment variables:
    - `PAYLOAD_SECRET`: a long random string (`openssl rand -hex 32`)
-   - `PAYLOAD_PUBLIC_SERVER_URL`: the CMS URL, e.g. `https://twcs-cms.vercel.app`
-   - `WEB_URL`: the website URL, e.g. `https://twcs.vercel.app` (or your domain)
+   - `PAYLOAD_PUBLIC_SERVER_URL`: the CMS URL, e.g. `https://cms-murex-two.vercel.app`
+   - `WEB_URL`: the website URL, e.g. `https://web-sand-eight-sl8atbhfbr.vercel.app` (or your domain)
 4. Deploy. The build runs `payload migrate` first (see `cms/vercel.json`), which creates the tables.
 5. Load the starting content into production from your machine:
    ```bash
    cd cms
    DATABASE_URL="<neon url>" BLOB_READ_WRITE_TOKEN="<token>" PAYLOAD_SECRET="<same secret>" \
-   PAYLOAD_PUBLIC_SERVER_URL="https://twcs-cms.vercel.app" \
+   PAYLOAD_PUBLIC_SERVER_URL="https://cms-murex-two.vercel.app" \
    SEED_ADMIN_EMAIL=you@example.org SEED_ADMIN_PASSWORD=choose-one pnpm seed
    ```
    Keep the API key it prints. (Or skip the seed, create your admin at `/admin`, and add a user
    with **Enable API key** ticked for the website.)
 
+   **Or copy your local content instead** (photos included), through the CMS's API. In the live
+   admin, open your user, tick **Enable API key**, save, and put the key in `cms/.env.push.local`
+   as `TARGET_API_KEY=…` (git-ignored). Then, with the local CMS running:
+   ```bash
+   cd cms
+   set -a; . ./.env.push.local; set +a
+   TARGET_URL=https://cms-murex-two.vercel.app WEBSITE_KEY_FILE=.website-key.local \
+     node scripts/push-content.mjs
+   ```
+   It skips lists that already have entries on the live CMS, overwrites the pages and settings,
+   and writes a fresh API key for the website user to the file (`NUXT_PAYLOAD_API_KEY`).
+
 ### 2. Website project
 
 1. New Project → same repo → **Root Directory: `web`** (framework: Nuxt).
 2. Environment variables:
-   - `NUXT_PAYLOAD_URL`: the CMS URL, e.g. `https://twcs-cms.vercel.app`
+   - `NUXT_PAYLOAD_URL`: the CMS URL, e.g. `https://cms-murex-two.vercel.app`
    - `NUXT_PAYLOAD_API_KEY`: the website user's API key
    - `NUXT_PUBLIC_SITE_URL`: the website URL
 3. Deploy, then add your domain under Settings → Domains (and update `WEB_URL` on the CMS).

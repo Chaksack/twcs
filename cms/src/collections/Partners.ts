@@ -7,7 +7,7 @@ export const Partners: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Content',
-    description: 'Partner logos on the “Get involved” page. Drag to reorder.',
+    description: 'Partner logos on the home page. Drag to reorder.',
   },
   access: { read: anyone },
   fields: [

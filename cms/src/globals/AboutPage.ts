@@ -13,14 +13,14 @@ export const AboutPage: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'purpose', type: 'textarea' },
-        { name: 'whatWeDo', type: 'textarea' },
+        { name: 'purpose', label: 'Our mission', type: 'textarea' },
+        { name: 'whatWeDo', label: 'Our vision', type: 'textarea' },
         { name: 'promise', type: 'textarea' },
       ],
     },
     {
       name: 'cicText',
-      label: '“Why a CIC?” paragraphs',
+      label: '“Who we are” paragraphs',
       type: 'array',
       fields: [{ name: 'paragraph', type: 'textarea', required: true }],
     },
@@ -31,13 +31,13 @@ export const AboutPage: GlobalConfig = {
       fields: [
         { name: 'name', type: 'text', required: true },
         { name: 'short', type: 'text', required: true, admin: { description: 'Short line for the home page.' } },
-        { name: 'description', type: 'textarea', required: true },
+        { name: 'description', type: 'textarea' },
         colourField(),
       ],
     },
     {
       name: 'timeline',
-      label: 'Our story timeline',
+      label: 'Milestones',
       type: 'array',
       fields: [
         { name: 'year', type: 'text', required: true },
@@ -46,6 +46,25 @@ export const AboutPage: GlobalConfig = {
         colourField(),
       ],
     },
-    { name: 'storyImage', type: 'upload', relationTo: 'media' },
+    {
+      name: 'atAGlance',
+      label: 'At a glance',
+      type: 'array',
+      maxRows: 6,
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'label', type: 'text', required: true },
+            { name: 'value', type: 'text', required: true },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'governance',
+      type: 'textarea',
+      admin: { description: 'The “Governance and accountability” paragraph above the reports.' },
+    },
   ],
 }

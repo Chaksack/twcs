@@ -26,20 +26,25 @@ const auth = { Authorization: `users API-Key ${KEY}` }
 
 // Upload fields to remap from source media IDs to target media IDs.
 const collections = [
+  { slug: 'programmes', uploads: [], sort: '_order' },
   { slug: 'events', uploads: ['image'], sort: 'start' },
-  { slug: 'sessions', uploads: [], sort: 'id' },
-  { slug: 'support-needs', uploads: [], sort: '_order' },
+  { slug: 'posts', uploads: ['image'], sort: 'publishedAt' },
   { slug: 'team-members', uploads: ['photo'], sort: '_order' },
-  { slug: 'volunteer-roles', uploads: [], sort: '_order' },
+  { slug: 'vacancies', uploads: [], sort: 'closingDate' },
   { slug: 'partners', uploads: ['logo'], sort: '_order' },
   { slug: 'reports', uploads: ['file'], sort: '_order' },
+  { slug: 'press-releases', uploads: ['file'], sort: 'date' },
+  { slug: 'coverage', uploads: [], sort: 'date' },
+  { slug: 'brand-assets', uploads: ['file'], sort: '_order' },
 ]
 const globals = [
-  { slug: 'site-settings', uploads: [] },
-  { slug: 'home-page', uploads: ['slides.*.image', 'visitImage'] },
-  { slug: 'about-page', uploads: ['heroImage', 'storyImage'] },
-  { slug: 'donations', uploads: [] },
+  { slug: 'site-settings', uploads: ['rateCard'] },
+  { slug: 'home-page', uploads: ['heroImage', 'approachImage'] },
+  { slug: 'about-page', uploads: ['heroImage'] },
+  { slug: 'media-page', uploads: ['mediaKit'] },
 ]
+// Read-only fields the target computes itself.
+const COMPUTED = new Set(['bodyHtml'])
 const SYSTEM = new Set(['id', 'createdAt', 'updatedAt', '_order', 'globalType', '_status'])
 
 async function req(url, init = {}) {
@@ -62,18 +67,25 @@ const json = (method, body) => ({ method, headers: { 'content-type': 'applicatio
 function clean(value) {
   if (Array.isArray(value)) return value.map(clean)
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).filter(([k]) => !SYSTEM.has(k)).map(([k, v]) => [k, clean(v)]))
+    return Object.fromEntries(Object.entries(value).filter(([k]) => !SYSTEM.has(k) && !COMPUTED.has(k)).map(([k, v]) => [k, clean(v)]))
   }
   return value
 }
 
 function remap(doc, paths, ids) {
+  // Pictures placed inside a blog post's text point at media too.
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return
+    if (node.type === 'upload' && node.relationTo === 'media') node.value = mapId(node.value)
+    for (const child of node.children || []) walk(child)
+  }
   const mapId = (v) => {
     if (v == null) return v
     const id = typeof v === 'object' ? v.id : v
     if (!ids.has(id)) throw new Error(`No target photo for source media ${id}`)
     return ids.get(id)
   }
+  if (doc.body?.root) walk(doc.body.root)
   for (const path of paths) {
     const [head, star, tail] = path.split('.')
     if (star === '*') {

@@ -9,13 +9,13 @@ useSeoMeta({ title: notFound.value ? 'Page not found' : 'Something went wrong' }
   <NuxtLayout>
     <section class="container section stack" style="gap: 20px; min-height: 50vh">
       <p class="eyebrow">{{ error.statusCode }}</p>
-      <h1 class="display">{{ notFound ? 'We can’t find that page.' : 'Something went wrong.' }}</h1>
-      <p class="lead-lg" style="max-width: 40rem">
+      <h1 class="h2">{{ notFound ? 'We can’t find that page.' : 'Something went wrong.' }}</h1>
+      <p class="lead" style="max-width: 40rem">
         {{ notFound ? 'It may have moved. Try the home page, or get in touch and we’ll help.' : 'Please try again in a moment, or call us.' }}
       </p>
       <div class="chips" style="gap: 12px">
-        <button type="button" class="btn btn--navy" @click="clearError({ redirect: '/' })">Go to the home page</button>
-        <NuxtLink to="/contact" class="btn btn--white" @click="clearError()">Contact us</NuxtLink>
+        <button type="button" class="btn btn--teal" @click="clearError({ redirect: '/' })">Go to the home page</button>
+        <a href="#contact" class="btn btn--navy-outline">Contact us</a>
       </div>
     </section>
   </NuxtLayout>

@@ -28,7 +28,7 @@ export const VolunteerApplications: CollectionConfig = {
   slug: 'volunteer-applications',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'email', 'status', 'createdAt'],
+    defaultColumns: ['name', 'email', 'programmes', 'availability', 'status', 'createdAt'],
     group: 'Inbox',
   },
   access: submissionAccess,
@@ -36,7 +36,38 @@ export const VolunteerApplications: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     { name: 'email', type: 'email', required: true },
     { name: 'phone', type: 'text' },
-    { name: 'interest', type: 'textarea' },
+    { name: 'postcode', type: 'text' },
+    {
+      name: 'programmes',
+      type: 'relationship',
+      relationTo: 'programmes',
+      hasMany: true,
+      label: 'Would like to help with',
+    },
+    { name: 'anyRole', type: 'checkbox', label: 'Happy to help wherever needed', defaultValue: false },
+    {
+      name: 'availability',
+      type: 'select',
+      hasMany: true,
+      label: 'Usually available',
+      // Keep in step with VOLUNTEER_AVAILABILITY in web/shared/utils/volunteer.ts.
+      options: [
+        { label: 'Weekday daytimes', value: 'weekday-daytimes' },
+        { label: 'Weekday evenings', value: 'weekday-evenings' },
+        { label: 'Weekends', value: 'weekends' },
+      ],
+    },
+    { name: 'interest', type: 'textarea', label: 'Anything they’d like us to know' },
+    {
+      name: 'consent',
+      type: 'checkbox',
+      label: 'Agreed to be kept on file and contacted about volunteering',
+      defaultValue: false,
+      admin: {
+        readOnly: true,
+        description: 'Ticked by the person on the website form, at the time shown in “Created at”.',
+      },
+    },
     status,
   ],
 }

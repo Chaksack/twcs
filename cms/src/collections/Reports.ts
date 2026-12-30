@@ -12,6 +12,16 @@ export const Reports: CollectionConfig = {
   },
   access: { read: anyone },
   fields: [
+    {
+      name: 'kind',
+      type: 'select',
+      required: true,
+      defaultValue: 'report',
+      options: [
+        { label: 'Annual report', value: 'report' },
+        { label: 'Policy or governing document', value: 'policy' },
+      ],
+    },
     { name: 'title', type: 'text', required: true, admin: { description: 'e.g. “Report 2025”.' } },
     { name: 'file', type: 'upload', relationTo: 'media', required: true, filterOptions: { mimeType: { equals: 'application/pdf' } } },
   ],

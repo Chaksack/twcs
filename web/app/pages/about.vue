@@ -3,140 +3,116 @@ const { data: about } = await useFetch<AboutData>('/api/cms/about', { key: 'abou
 const { data: site } = await useSite()
 
 useSeoMeta({
-  title: 'About us',
-  description:
-    'Together We Can Support (TWCS) is a Community Interest Company bringing local people, volunteers and partners together.',
+  title: 'About',
+  description: () => about.value?.intro || 'About TWCShub, a Community Interest Company.',
 })
 
 const statements = computed(() =>
   [
-    { label: 'Our purpose', text: about.value?.purpose, colour: 'var(--teal)' },
-    { label: 'What we do', text: about.value?.whatWeDo, colour: '#b5651d' },
-    { label: 'Our promise', text: about.value?.promise, colour: 'var(--purple)' },
+    { label: 'Our mission', text: about.value?.purpose },
+    { label: 'Our vision', text: about.value?.whatWeDo },
+    { label: 'Our promise', text: about.value?.promise },
   ].filter((s) => s.text),
 )
 </script>
 
 <template>
   <div v-if="about">
-    <section class="container split" style="padding-top: 72px; padding-bottom: 72px">
-      <div class="stack" style="flex: 1 1 460px; gap: 20px">
-        <p class="eyebrow">About us</p>
-        <h1 class="display">A hub that belongs to its community.</h1>
-        <p class="lead-lg">{{ about.intro }}</p>
-        <StripeBar :height="6" width="160px" rounded />
-      </div>
-      <img
-        v-if="about.heroImage"
-        :src="about.heroImage.url"
-        :alt="about.heroImage.alt"
-        class="photo"
-        style="flex: 1 1 440px; min-width: 0; border-radius: 24px"
-      />
-    </section>
+    <PageHero title="About TWCShub" current="About" :intro="about.intro" :image="about.heroImage" />
 
-    <section v-if="statements.length" class="bg-white">
-      <div class="container section statements">
-        <div v-for="s in statements" :key="s.label" class="stack" style="gap: 10px">
-          <p class="eyebrow" :style="{ color: s.colour }">{{ s.label }}</p>
-          <p style="font-size: 22px; line-height: 1.45; font-weight: 700">{{ s.text }}</p>
+    <section v-if="statements.length" class="statements">
+      <div class="container statements__grid">
+        <div v-for="s in statements" :key="s.label" class="statement">
+          <p class="eyebrow">{{ s.label }}</p>
+          <p class="statement__text">{{ s.text }}</p>
         </div>
       </div>
     </section>
 
-    <section class="container section split" style="align-items: flex-start">
-      <div class="stack" style="flex: 1 1 420px; gap: 16px">
-        <p class="eyebrow">Why a CIC?</p>
-        <h2 class="h2">Built for community benefit, not private profit.</h2>
-        <p v-for="(p, i) in about.cicText" :key="i" class="lead">{{ p }}</p>
-      </div>
-      <div class="stats-2">
-        <div class="stat" style="background: var(--navy); color: #fff">
-          <p class="stat__value" style="font-size: 34px">100%</p>
-          <p class="stat__label" style="color: var(--on-navy)">of any surplus reinvested in the community</p>
+    <section class="section section--grey">
+      <div class="container who">
+        <div class="who__text">
+          <p class="eyebrow">Who we are</p>
+          <h2 class="h2">A community hub with a business mindset and a social purpose.</h2>
+          <p v-for="(p, i) in about.cicText" :key="i" class="who__para">{{ p }}</p>
         </div>
-        <div class="stat" style="background: var(--teal); color: #fff">
-          <p class="stat__value" style="font-size: 34px">{{ site?.peopleSupported }}</p>
-          <p class="stat__label">people supported this year</p>
-        </div>
-        <div class="stat" style="background: var(--amber)">
-          <p class="stat__value" style="font-size: 34px">{{ site?.volunteers }}</p>
-          <p class="stat__label">active volunteers</p>
-        </div>
-        <div class="stat" style="background: var(--purple); color: #fff">
-          <p class="stat__value" style="font-size: 34px">{{ site?.volunteerHours }}</p>
-          <p class="stat__label">volunteer hours given</p>
+        <div v-if="about.atAGlance.length" class="card glance">
+          <h3 class="glance__title">At a glance</h3>
+          <dl>
+            <div v-for="r in about.atAGlance" :key="r.label" class="glance__row">
+              <dt>{{ r.label }}</dt>
+              <dd>{{ r.value }}</dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
 
-    <section v-if="about.values.length" class="bg-white">
-      <div class="container section stack" style="gap: 32px">
-        <div class="stack measure" style="gap: 12px">
-          <p class="eyebrow">Our values</p>
-          <h2 class="h2">Five hands, five values.</h2>
-          <p class="lead">Each hand in our logo carries one of the values that guide how we work. Together they make the whole.</p>
-        </div>
-        <div class="values">
-          <div
-            v-for="v in about.values"
-            :key="v.name"
-            class="card card--topline stack"
-            :style="{ '--accent': colour(v.colour).bg, padding: '26px 22px', borderRadius: '18px', gap: '10px' }"
-          >
-            <h3 style="font-size: 22px; font-weight: 800">{{ v.name }}</h3>
-            <p class="muted" style="font-size: 16px; line-height: 1.55">{{ v.description }}</p>
+    <section v-if="about.values.length" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__text">
+            <p class="eyebrow">Our values</p>
+            <h2 class="h2">Five values guide every decision.</h2>
+            <p class="body">Each value is represented by one of the five hands in our logo.</p>
           </div>
         </div>
+        <ul class="values">
+          <li v-for="v in about.values" :key="v.name" class="value" :style="{ '--accent': brandHex(v.colour) }">
+            <h3 class="value__name">{{ v.name }}</h3>
+            <p class="value__short">{{ v.short }}</p>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section v-if="about.timeline.length" class="container section split" style="align-items: flex-start">
-      <div class="stack" style="flex: 1 1 340px; gap: 16px">
-        <p class="eyebrow">Our story</p>
-        <h2 class="h2">How we got here.</h2>
-        <img
-          v-if="about.storyImage"
-          :src="about.storyImage.url"
-          :alt="about.storyImage.alt"
-          class="photo"
-          style="margin-top: 8px"
-          loading="lazy"
-        />
-      </div>
-      <ol class="timeline">
-        <li v-for="(t, i) in about.timeline" :key="i">
-          <p style="font-size: 20px; font-weight: 800" :style="{ color: colour(t.colour).bg }">{{ t.year }}</p>
-          <div class="stack" style="gap: 6px">
-            <h3 style="font-size: 21px; font-weight: 800">{{ t.title }}</h3>
-            <p class="muted" style="font-size: 16px; line-height: 1.6">{{ t.body }}</p>
+    <section v-if="about.timeline.length" class="section section--grey">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__text">
+            <p class="eyebrow">Our journey</p>
+            <h2 class="h2">Milestones</h2>
           </div>
-        </li>
-      </ol>
+        </div>
+        <ol class="milestones">
+          <li v-for="(t, i) in about.timeline" :key="i" class="milestone" :style="{ '--accent': brandHex(t.colour) }">
+            <span class="milestone__dot" aria-hidden="true" />
+            <p class="milestone__year">{{ t.year }}</p>
+            <h3 class="milestone__title">{{ t.title }}</h3>
+            <p class="milestone__body">{{ t.body }}</p>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <section class="bg-navy">
-      <div class="container cta">
-        <div class="stack" style="flex: 1 1 520px; gap: 12px">
-          <h2 style="font-size: 34px; line-height: 1.15; font-weight: 800">Meet the people behind the hub.</h2>
-          <p style="font-size: 18px; line-height: 1.6; color: var(--on-navy)">
-            Our staff, directors and volunteers<template v-if="about.reports.length">, and our annual community interest reports</template>.
-          </p>
+    <section id="governance" class="section">
+      <div class="container gov">
+        <div class="gov__text">
+          <p class="eyebrow">Governance and accountability</p>
+          <h2 class="h2">Transparent by design.</h2>
+          <p v-if="about.governance" class="who__para">{{ about.governance }}</p>
+          <div class="gov__actions">
+            <NuxtLink to="/team#board" class="btn btn--navy">Meet the board</NuxtLink>
+            <a href="#contact" class="btn btn--navy-outline">Contact the chair</a>
+          </div>
         </div>
-        <div class="chips" style="gap: 12px">
-          <NuxtLink to="/team" class="btn btn--amber">Meet our team</NuxtLink>
-          <a v-if="about.reports.length" href="#reports" class="btn btn--ghost">Annual reports</a>
+        <div v-if="about.reports.length" class="gov__docs">
+          <h3 class="gov__docs-title">Reports and policies</h3>
+          <DocLink v-for="r in about.reports" :key="r.id" :doc="r" :timezone="site?.timezone" />
         </div>
       </div>
     </section>
 
-    <section v-if="about.reports.length" id="reports" class="container stack" style="gap: 20px; padding-top: 72px; padding-bottom: 72px">
-      <h2 style="font-size: 28px; font-weight: 800">Annual community interest reports</h2>
-      <div class="reports">
-        <a v-for="r in about.reports" :key="r.id" :href="r.url" class="report" target="_blank" rel="noopener">
-          <span style="font-size: 17px; font-weight: 700">{{ r.title }} (PDF)</span>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7C7B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
-        </a>
+    <section class="people on-dark">
+      <div class="container people__row">
+        <div class="people__text">
+          <h2 class="people__title">The people behind the hub</h2>
+          <p class="people__lead">Meet our leadership, programme staff and board of directors.</p>
+        </div>
+        <div class="people__actions">
+          <NuxtLink to="/team" class="btn btn--white">Meet our team</NuxtLink>
+          <NuxtLink to="/events" class="btn btn--white-outline">Upcoming events</NuxtLink>
+        </div>
       </div>
     </section>
   </div>
@@ -144,63 +120,329 @@ const statements = computed(() =>
 
 <style scoped>
 .statements {
+  border-bottom: 1px solid var(--rule);
+}
+.statements__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 40px;
+  gap: 48px;
+  padding-top: 96px;
+  padding-bottom: 96px;
 }
-.stats-2 {
-  flex: 1 1 420px;
+.statement {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.statement__text {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 64px;
+}
+.who__text {
+  flex: 1.3 1 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.who__para {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.glance {
+  flex: 1 1 400px;
+  padding: 32px;
+}
+.glance__title {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+.glance dl {
+  margin: 0;
+}
+.glance__row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 150px minmax(0, 1fr);
   gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
 }
+.glance dt {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.glance dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .values {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-.timeline {
-  flex: 1.4 1 460px;
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.timeline li {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 24px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 28px;
 }
-.cta {
-  padding-top: 72px;
-  padding-bottom: 72px;
+.value {
+  padding-top: 18px;
+  border-top: 4px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.value__name {
+  font-size: 19px;
+}
+.value__short {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+.milestone {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 2px solid var(--accent);
+  position: relative;
+}
+.milestone__dot {
+  display: none;
+}
+.milestone__year {
+  font-size: 22px;
+  font-weight: 800;
+}
+.milestone__title {
+  font-size: 17px;
+}
+.milestone__body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.gov {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 64px;
+}
+.gov__text {
+  flex: 1 1 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.gov__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+.gov__docs {
+  flex: 1 1 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gov__docs-title {
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+
+.people {
+  background: var(--teal);
+  color: #fff;
+}
+.people__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 28px;
+  padding-top: 64px;
+  padding-bottom: 64px;
 }
-.reports {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
-.report {
-  padding: 22px 24px;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--navy);
-  text-decoration: none;
+.people__text {
+  flex: 1 1 520px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.people__title {
+  color: #fff;
+  font-size: 28px;
+}
+.people__lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #e3f2f1;
+}
+.people__actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
-@media (max-width: 520px) {
-  .timeline li {
-    grid-template-columns: 1fr;
+
+@media (max-width: 760px) {
+  .statements__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 28px;
+    padding-bottom: 40px;
+  }
+  .statement {
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
     gap: 8px;
+  }
+  .statement__text {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .section {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+  .who {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .who__text,
+  .glance,
+  .gov__text,
+  .gov__docs {
+    flex: none;
+  }
+  .who__para {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .glance {
+    padding: 20px;
+  }
+  .glance__title {
+    margin-bottom: 6px;
+    font-size: 17px;
+  }
+  .glance__row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+  }
+  .glance dt {
+    font-size: 13px;
+  }
+  .values {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .value {
+    padding: 14px 0 14px 16px;
+    border-top: 0;
+    border-left: 4px solid var(--accent);
+    background: #fff;
+    gap: 2px;
+  }
+  .value__name {
+    font-size: 17px;
+  }
+  .value__short {
+    font-size: 14px;
+  }
+  .milestones {
+    display: block;
+    margin: 8px 0 0 6px;
+  }
+  .milestone {
+    padding: 0 0 24px 28px;
+    border-top: 0;
+    border-left: 2px solid var(--field);
+    gap: 2px;
+  }
+  .milestone__dot {
+    display: block;
+    position: absolute;
+    left: -7px;
+    top: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .milestone__year {
+    font-size: 18px;
+  }
+  .milestone__title {
+    font-size: 15px;
+  }
+  .milestone__body {
+    font-size: 14px;
+  }
+  .gov {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  /* MAbout lists the documents before the buttons. */
+  .gov__text {
+    display: contents;
+  }
+  .gov__actions {
+    order: 2;
+  }
+  .gov__actions,
+  .people__actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .gov__actions .btn,
+  .people__actions .btn {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .people__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .people__text {
+    flex: none;
+  }
+  .people__title {
+    font-size: 24px;
+  }
+  .people__lead {
+    font-size: 15px;
+    color: #d7f0ef;
   }
 }
 </style>

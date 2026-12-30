@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { anyone } from '../access'
-import { timeValidate } from '../collections/Sessions'
+import { timeValidate } from '../fields/time'
 
 const hours = (name: string, label: string, def: string) => ({
   name,
@@ -60,14 +60,66 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Impact numbers',
           fields: [
-            { name: 'peopleSupported', type: 'text', defaultValue: '[000]' },
-            { name: 'volunteers', label: 'Active volunteers', type: 'text', defaultValue: '[00]' },
-            { name: 'volunteerHours', type: 'text', defaultValue: '[000]' },
+            {
+              type: 'row',
+              fields: [
+                { name: 'peopleSupported', type: 'text', defaultValue: '[0,000]' },
+                { name: 'figuresYear', label: 'Year the figures cover', type: 'text', defaultValue: '[year]' },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'volunteers', label: 'Active volunteers', type: 'text', defaultValue: '[000]' },
+                { name: 'partnerOrganisations', type: 'text', defaultValue: '[00]' },
+                { name: 'surplusReinvested', label: 'Surplus reinvested', type: 'text', defaultValue: '100%' },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Press',
+          description: 'The press contact on the Media centre.',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'pressName', type: 'text', defaultValue: '[Full name]' },
+                { name: 'pressRole', type: 'text', defaultValue: '[Communications role]' },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'pressEmail', type: 'email' },
+                { name: 'pressPhone', type: 'text', defaultValue: '[phone number]' },
+              ],
+            },
+            {
+              name: 'pressOutOfHours',
+              type: 'text',
+              label: 'Out-of-hours number',
+              defaultValue: '[mobile number]',
+              admin: { description: 'Shown as “Out of hours” in the Media centre press band. Leave empty to hide.' },
+            },
+          ],
+        },
+        {
+          label: 'Venue hire',
+          fields: [
+            { name: 'hireRates', type: 'text', defaultValue: 'Rates from [amount] per [hour].' },
+            { name: 'rateCard', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { equals: 'application/pdf' } } },
           ],
         },
         {
           label: 'Legal and footer',
           fields: [
+            {
+              name: 'summary',
+              label: 'Footer summary',
+              type: 'textarea',
+              admin: { description: 'The line under the logo in the footer.' },
+            },
             { name: 'registeredIn', type: 'text', defaultValue: '[country]' },
             { name: 'companyNumber', type: 'text', defaultValue: '[number]' },
             { name: 'privacyPolicyUrl', type: 'text' },

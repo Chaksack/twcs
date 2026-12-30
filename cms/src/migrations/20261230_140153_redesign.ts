@@ -189,9 +189,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "press_releases_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "coverage_id" integer;
   ALTER TABLE "payload_locked_documents_rels" ADD COLUMN "brand_assets_id" integer;
-  ALTER TABLE "home_page" ADD COLUMN "hero_eyebrow" varchar NOT NULL;
-  ALTER TABLE "home_page" ADD COLUMN "hero_title" varchar NOT NULL;
-  ALTER TABLE "home_page" ADD COLUMN "hero_body" varchar NOT NULL;
+  -- A live site already has a home page row, so required columns need a value for it:
+  -- start from the seed's hero copy, then drop the default (the schema has none).
+  ALTER TABLE "home_page" ADD COLUMN "hero_eyebrow" varchar DEFAULT 'Community hub · Community Interest Company' NOT NULL;
+  ALTER TABLE "home_page" ADD COLUMN "hero_title" varchar DEFAULT 'Practical support, delivered by and for our community.' NOT NULL;
+  ALTER TABLE "home_page" ADD COLUMN "hero_body" varchar DEFAULT 'TWCShub brings local people, volunteers and partner organisations together to provide advice, skills and wellbeing support, with every surplus reinvested in the community we serve.' NOT NULL;
+  ALTER TABLE "home_page" ALTER COLUMN "hero_eyebrow" DROP DEFAULT;
+  ALTER TABLE "home_page" ALTER COLUMN "hero_title" DROP DEFAULT;
+  ALTER TABLE "home_page" ALTER COLUMN "hero_body" DROP DEFAULT;
   ALTER TABLE "home_page" ADD COLUMN "hero_image_id" integer;
   ALTER TABLE "home_page" ADD COLUMN "approach_image_id" integer;
   ALTER TABLE "home_page" ADD COLUMN "quote_text" varchar;

@@ -9,17 +9,17 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Events } from './collections/Events'
-import { Sessions } from './collections/Sessions'
-import { SupportNeeds } from './collections/SupportNeeds'
+import { Programmes } from './collections/Programmes'
+import { Posts } from './collections/Posts'
+import { BrandAssets, Coverage, PressReleases, Vacancies } from './collections/MediaCentre'
 import { TeamMembers } from './collections/TeamMembers'
-import { VolunteerRoles } from './collections/VolunteerRoles'
 import { Partners } from './collections/Partners'
 import { Reports } from './collections/Reports'
 import { ContactMessages, NewsletterSignups, VolunteerApplications } from './collections/Submissions'
 import { SiteSettings } from './globals/SiteSettings'
 import { HomePage } from './globals/HomePage'
 import { AboutPage } from './globals/AboutPage'
-import { Donations } from './globals/Donations'
+import { MediaPage } from './globals/MediaPage'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -32,26 +32,29 @@ export default buildConfig({
     process.env.PAYLOAD_PUBLIC_SERVER_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''),
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · TWCS admin' },
+    meta: { titleSuffix: ' · TWCShub admin' },
     importMap: { baseDir: path.resolve(dirname) },
   },
   cors: [webUrl],
   csrf: [webUrl],
   collections: [
+    Programmes,
     Events,
-    Sessions,
-    SupportNeeds,
+    Posts,
     TeamMembers,
-    VolunteerRoles,
+    Vacancies,
     Partners,
     Reports,
+    PressReleases,
+    Coverage,
+    BrandAssets,
     Media,
     VolunteerApplications,
     ContactMessages,
     NewsletterSignups,
     Users,
   ],
-  globals: [HomePage, AboutPage, SiteSettings, Donations],
+  globals: [HomePage, AboutPage, MediaPage, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

@@ -15,5 +15,10 @@ export function useFormSubmit(endpoint: string) {
     }
   }
 
-  return { status, error, submit }
+  function reset() {
+    status.value = 'idle'
+    error.value = ''
+  }
+
+  return { status, error, submit, reset }
 }

@@ -13,7 +13,19 @@ export async function readForm(event: H3Event) {
     const v = body[key]
     return typeof v === 'string' ? v.trim().slice(0, max) : ''
   }
-  return { get }
+  /** A list of short strings (or numbers, sent as ids), de-duplicated and capped. */
+  const list = (key: string, maxItems = 20, max = 100) => {
+    const v = body[key]
+    if (!Array.isArray(v)) return []
+    const items = v
+      .filter((x): x is string | number => typeof x === 'string' || typeof x === 'number')
+      .map((x) => String(x).trim().slice(0, max))
+      .filter(Boolean)
+    return [...new Set(items)].slice(0, maxItems)
+  }
+  /** True only for a real boolean true. */
+  const bool = (key: string) => body[key] === true
+  return { get, list, bool }
 }
 
 export function requireFields(fields: Record<string, string>) {

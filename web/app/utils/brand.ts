@@ -1,21 +1,24 @@
-/** Brand palette: each hand in the logo is one colour. */
-export const COLOURS: Record<BrandColour, { bg: string; ink: string; onDark: string }> = {
-  teal: { bg: '#0E7C7B', ink: '#FFFFFF', onDark: '#2BB3B1' },
-  amber: { bg: '#F2A541', ink: '#1B2A41', onDark: '#F2A541' },
-  coral: { bg: '#E4572E', ink: '#FFFFFF', onDark: '#F07A55' },
-  purple: { bg: '#7B3F8C', ink: '#FFFFFF', onDark: '#B77BCB' },
-  green: { bg: '#3F8F4E', ink: '#FFFFFF', onDark: '#6CC17D' },
-  navy: { bg: '#1B2A41', ink: '#FFFFFF', onDark: '#D3DAE5' },
-}
-
-export const colour = (c?: string | null) => COLOURS[(c as BrandColour) ?? 'teal'] ?? COLOURS.teal
-
+/** Colour of an event's category tag (Events page, home news). */
 export const EVENT_COLOURS: Record<EventCategory, BrandColour> = {
   Community: 'teal',
-  Family: 'coral',
-  Wellbeing: 'purple',
   Skills: 'green',
+  Family: 'orange',
+  Wellbeing: 'purple',
+  'Partner briefing': 'navy',
 }
+
+/** Colour of a blog topic tag. Volunteering uses a darker amber so white text stays readable. */
+export const POST_COLOURS: Record<PostCategory, string> = {
+  Community: '#0E7C7B',
+  Advice: '#1B2A41',
+  Skills: '#3F8F4E',
+  Families: '#C2410C',
+  Wellbeing: '#7B3F8C',
+  Volunteering: '#A16207',
+  News: '#1B2A41',
+}
+
+export const BLOG_TOPICS = ['All', 'Advice', 'Community', 'Families', 'Skills', 'Volunteering', 'Wellbeing', 'News'] as const
 
 /** True for CMS text that is still a “[placeholder]”. */
 export const isPlaceholder = (s?: string | null) => !s || /^\[.*\]$/.test(s.trim())

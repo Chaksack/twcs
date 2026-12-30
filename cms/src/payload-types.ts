@@ -67,13 +67,16 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    programmes: Programme;
     events: Event;
-    sessions: Session;
-    'support-needs': SupportNeed;
+    posts: Post;
     'team-members': TeamMember;
-    'volunteer-roles': VolunteerRole;
+    vacancies: Vacancy;
     partners: Partner;
     reports: Report;
+    'press-releases': PressRelease;
+    coverage: Coverage;
+    'brand-assets': BrandAsset;
     media: Media;
     'volunteer-applications': VolunteerApplication;
     'contact-messages': ContactMessage;
@@ -86,13 +89,16 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    programmes: ProgrammesSelect<false> | ProgrammesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
-    sessions: SessionsSelect<false> | SessionsSelect<true>;
-    'support-needs': SupportNeedsSelect<false> | SupportNeedsSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
-    'volunteer-roles': VolunteerRolesSelect<false> | VolunteerRolesSelect<true>;
+    vacancies: VacanciesSelect<false> | VacanciesSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     reports: ReportsSelect<false> | ReportsSelect<true>;
+    'press-releases': PressReleasesSelect<false> | PressReleasesSelect<true>;
+    coverage: CoverageSelect<false> | CoverageSelect<true>;
+    'brand-assets': BrandAssetsSelect<false> | BrandAssetsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'volunteer-applications': VolunteerApplicationsSelect<false> | VolunteerApplicationsSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
@@ -110,14 +116,14 @@ export interface Config {
   globals: {
     'home-page': HomePage;
     'about-page': AboutPage;
+    'media-page': MediaPage;
     'site-settings': SiteSetting;
-    donations: Donation;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'media-page': MediaPageSelect<false> | MediaPageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
-    donations: DonationsSelect<false> | DonationsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -148,6 +154,28 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * “Six areas of support” on the home page, the footer and the volunteer form. Drag to reorder.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programmes".
+ */
+export interface Programme {
+  id: number;
+  _order?: string | null;
+  title: string;
+  description: string;
+  /**
+   * When it runs, e.g. “Mon and Wed, 10:00–13:00” or “See the events calendar”.
+   */
+  schedule?: string | null;
+  /**
+   * Accent colour used on the website.
+   */
+  colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'orange' | 'navy';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * One-off events. Past events drop off the website automatically.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -156,7 +184,7 @@ export interface UserAuthOperations {
 export interface Event {
   id: number;
   title: string;
-  category: 'Community' | 'Family' | 'Wellbeing' | 'Skills';
+  category: 'Community' | 'Skills' | 'Family' | 'Wellbeing' | 'Partner briefing';
   /**
    * Show in the large “Featured event” panel.
    */
@@ -167,6 +195,14 @@ export interface Event {
    * Leave blank for “at the hub”.
    */
   venue?: string | null;
+  /**
+   * e.g. “Free” or “£3, under-12s free”. Leave blank for free.
+   */
+  cost?: string | null;
+  /**
+   * Where “Register” goes. Leave blank to offer “Add to calendar” instead.
+   */
+  registrationUrl?: string | null;
   description: string;
   image?: (number | null) | Media;
   updatedAt: string;
@@ -215,60 +251,67 @@ export interface Media {
   };
 }
 /**
- * Regular sessions shown in “What’s on this week” on the home page.
+ * Stories on the Blog. A post appears on the site from its publish date.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sessions".
+ * via the `definition` "posts".
  */
-export interface Session {
+export interface Post {
   id: number;
-  name: string;
-  description: string;
-  days: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat')[];
-  startTime: string;
-  endTime: string;
+  title: string;
   /**
-   * Accent colour used on the website.
+   * The web address. Filled from the title if left blank.
    */
-  colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'navy';
+  slug?: string | null;
+  category: 'Community' | 'Advice' | 'Skills' | 'Families' | 'Wellbeing' | 'Volunteering' | 'News';
+  publishedAt: string;
+  /**
+   * Show as the Blog’s featured story.
+   */
+  featured?: boolean | null;
+  /**
+   * One or two sentences under the title.
+   */
+  excerpt: string;
+  image?: (number | null) | Media;
+  imageCaption?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  bodyHtml?: string | null;
+  /**
+   * Leave blank to work it out from the length.
+   */
+  readMinutes?: number | null;
+  author?: string | null;
+  authorRole?: string | null;
+  authorBio?: string | null;
+  /**
+   * A highlighted box after the article, e.g. “Join a peer support circle”.
+   */
+  callout?: {
+    title?: string | null;
+    text?: string | null;
+    linkLabel?: string | null;
+    linkUrl?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
 /**
- * The “What would help right now?” picker on the home page. Drag to reorder.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "support-needs".
- */
-export interface SupportNeed {
-  id: number;
-  _order?: string | null;
-  /**
-   * Button text, e.g. “Feeling lonely”.
-   */
-  label: string;
-  /**
-   * What we suggest, e.g. “Drop-in and friendship”.
-   */
-  service: string;
-  description: string;
-  /**
-   * e.g. “Drop-in café · every weekday”.
-   */
-  when: string;
-  /**
-   * Day the “See it in What’s on” button jumps to.
-   */
-  day: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
-  /**
-   * Accent colour used on the website.
-   */
-  colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'navy';
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Staff and directors on the “Our team” page. Drag to reorder.
+ * Leadership, staff and directors on the “Our team” page. Drag to reorder.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team-members".
@@ -278,40 +321,42 @@ export interface TeamMember {
   _order?: string | null;
   name: string;
   role: string;
-  group: 'staff' | 'board';
+  group: 'leadership' | 'staff' | 'board';
+  /**
+   * e.g. “Advice and guidance”, or a director’s professional background.
+   */
+  area?: string | null;
+  email?: string | null;
   bio?: string | null;
   photo?: (number | null) | Media;
   /**
    * Accent colour used on the website.
    */
-  colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'navy';
+  colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'orange' | 'navy';
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Volunteer roles on the “Get involved” page. Drag to reorder.
+ * “Current vacancies” on the Our team page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "volunteer-roles".
+ * via the `definition` "vacancies".
  */
-export interface VolunteerRole {
+export interface Vacancy {
   id: number;
-  _order?: string | null;
   title: string;
-  description: string;
   /**
-   * e.g. “2 hours a week” or “Flexible”.
+   * e.g. “Part-time, 22.5 hours”.
    */
-  commitment?: string | null;
-  /**
-   * Accent colour used on the website.
-   */
-  colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'navy';
+  hours?: string | null;
+  summary?: string | null;
+  closingDate?: string | null;
+  url?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Partner logos on the “Get involved” page. Drag to reorder.
+ * Partner logos on the home page. Drag to reorder.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "partners".
@@ -337,10 +382,64 @@ export interface Partner {
 export interface Report {
   id: number;
   _order?: string | null;
+  kind: 'report' | 'policy';
   /**
    * e.g. “Report 2025”.
    */
   title: string;
+  file: number | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-releases".
+ */
+export interface PressRelease {
+  id: number;
+  title: string;
+  date: string;
+  summary: string;
+  url?: string | null;
+  file?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coverage".
+ */
+export interface Coverage {
+  id: number;
+  /**
+   * e.g. the newspaper or station.
+   */
+  outlet: string;
+  /**
+   * e.g. “Regional newspaper”.
+   */
+  outletType?: string | null;
+  headline: string;
+  date?: string | null;
+  url?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * “Brand and photo resources” on the Media centre. Drag to reorder.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand-assets".
+ */
+export interface BrandAsset {
+  id: number;
+  _order?: string | null;
+  kind: 'resource' | 'photo';
+  title: string;
+  /**
+   * e.g. “SVG, PNG · Full colour, navy, white”.
+   */
+  details?: string | null;
   file: number | Media;
   updatedAt: string;
   createdAt: string;
@@ -354,7 +453,15 @@ export interface VolunteerApplication {
   name: string;
   email: string;
   phone?: string | null;
+  postcode?: string | null;
+  programmes?: (number | Programme)[] | null;
+  anyRole?: boolean | null;
+  availability?: ('weekday-daytimes' | 'weekday-evenings' | 'weekends')[] | null;
   interest?: string | null;
+  /**
+   * Ticked by the person on the website form, at the time shown in “Created at”.
+   */
+  consent?: boolean | null;
   status?: ('new' | 'in-progress' | 'done') | null;
   updatedAt: string;
   createdAt: string;
@@ -439,24 +546,24 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'programmes';
+        value: number | Programme;
+      } | null)
+    | ({
         relationTo: 'events';
         value: number | Event;
       } | null)
     | ({
-        relationTo: 'sessions';
-        value: number | Session;
-      } | null)
-    | ({
-        relationTo: 'support-needs';
-        value: number | SupportNeed;
+        relationTo: 'posts';
+        value: number | Post;
       } | null)
     | ({
         relationTo: 'team-members';
         value: number | TeamMember;
       } | null)
     | ({
-        relationTo: 'volunteer-roles';
-        value: number | VolunteerRole;
+        relationTo: 'vacancies';
+        value: number | Vacancy;
       } | null)
     | ({
         relationTo: 'partners';
@@ -465,6 +572,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reports';
         value: number | Report;
+      } | null)
+    | ({
+        relationTo: 'press-releases';
+        value: number | PressRelease;
+      } | null)
+    | ({
+        relationTo: 'coverage';
+        value: number | Coverage;
+      } | null)
+    | ({
+        relationTo: 'brand-assets';
+        value: number | BrandAsset;
       } | null)
     | ({
         relationTo: 'media';
@@ -530,6 +649,19 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programmes_select".
+ */
+export interface ProgrammesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  description?: T;
+  schedule?: T;
+  colour?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events_select".
  */
 export interface EventsSelect<T extends boolean = true> {
@@ -539,6 +671,8 @@ export interface EventsSelect<T extends boolean = true> {
   start?: T;
   end?: T;
   venue?: T;
+  cost?: T;
+  registrationUrl?: T;
   description?: T;
   image?: T;
   updatedAt?: T;
@@ -546,30 +680,31 @@ export interface EventsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sessions_select".
+ * via the `definition` "posts_select".
  */
-export interface SessionsSelect<T extends boolean = true> {
-  name?: T;
-  description?: T;
-  days?: T;
-  startTime?: T;
-  endTime?: T;
-  colour?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "support-needs_select".
- */
-export interface SupportNeedsSelect<T extends boolean = true> {
-  _order?: T;
-  label?: T;
-  service?: T;
-  description?: T;
-  when?: T;
-  day?: T;
-  colour?: T;
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  category?: T;
+  publishedAt?: T;
+  featured?: T;
+  excerpt?: T;
+  image?: T;
+  imageCaption?: T;
+  body?: T;
+  bodyHtml?: T;
+  readMinutes?: T;
+  author?: T;
+  authorRole?: T;
+  authorBio?: T;
+  callout?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        linkLabel?: T;
+        linkUrl?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -582,6 +717,8 @@ export interface TeamMembersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
   group?: T;
+  area?: T;
+  email?: T;
   bio?: T;
   photo?: T;
   colour?: T;
@@ -590,14 +727,14 @@ export interface TeamMembersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "volunteer-roles_select".
+ * via the `definition` "vacancies_select".
  */
-export interface VolunteerRolesSelect<T extends boolean = true> {
-  _order?: T;
+export interface VacanciesSelect<T extends boolean = true> {
   title?: T;
-  description?: T;
-  commitment?: T;
-  colour?: T;
+  hours?: T;
+  summary?: T;
+  closingDate?: T;
+  url?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -619,7 +756,47 @@ export interface PartnersSelect<T extends boolean = true> {
  */
 export interface ReportsSelect<T extends boolean = true> {
   _order?: T;
+  kind?: T;
   title?: T;
+  file?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-releases_select".
+ */
+export interface PressReleasesSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  summary?: T;
+  url?: T;
+  file?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coverage_select".
+ */
+export interface CoverageSelect<T extends boolean = true> {
+  outlet?: T;
+  outletType?: T;
+  headline?: T;
+  date?: T;
+  url?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand-assets_select".
+ */
+export interface BrandAssetsSelect<T extends boolean = true> {
+  _order?: T;
+  kind?: T;
+  title?: T;
+  details?: T;
   file?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -676,7 +853,12 @@ export interface VolunteerApplicationsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   phone?: T;
+  postcode?: T;
+  programmes?: T;
+  anyRole?: T;
+  availability?: T;
   interest?: T;
+  consent?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -777,24 +959,32 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface HomePage {
   id: number;
-  slides?:
-    | {
-        eyebrow: string;
-        title: string;
-        body: string;
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  autoplaySeconds?: number | null;
-  steps?:
+  heroEyebrow: string;
+  heroTitle: string;
+  heroBody: string;
+  heroImage?: (number | null) | Media;
+  approachImage?: (number | null) | Media;
+  approach?:
     | {
         title: string;
         body: string;
         id?: string | null;
       }[]
     | null;
-  visitImage?: (number | null) | Media;
+  quote?: {
+    text?: string | null;
+    name?: string | null;
+    /**
+     * e.g. “Hub member since 2024”.
+     */
+    role?: string | null;
+  };
+  volunteerBenefits?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -825,11 +1015,11 @@ export interface AboutPage {
          * Short line for the home page.
          */
         short: string;
-        description: string;
+        description?: string | null;
         /**
          * Accent colour used on the website.
          */
-        colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'navy';
+        colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'orange' | 'navy';
         id?: string | null;
       }[]
     | null;
@@ -841,11 +1031,37 @@ export interface AboutPage {
         /**
          * Accent colour used on the website.
          */
-        colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'navy';
+        colour: 'teal' | 'amber' | 'coral' | 'purple' | 'green' | 'orange' | 'navy';
         id?: string | null;
       }[]
     | null;
-  storyImage?: (number | null) | Media;
+  atAGlance?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The “Governance and accountability” paragraph above the reports.
+   */
+  governance?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Press releases, coverage and downloads are under “Media centre” in the sidebar.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-page".
+ */
+export interface MediaPage {
+  id: number;
+  /**
+   * The paragraph journalists can copy.
+   */
+  boilerplate?: string | null;
+  mediaKit?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -872,8 +1088,24 @@ export interface SiteSetting {
   saturdayOpen: string;
   saturdayClose: string;
   peopleSupported?: string | null;
+  figuresYear?: string | null;
   volunteers?: string | null;
-  volunteerHours?: string | null;
+  partnerOrganisations?: string | null;
+  surplusReinvested?: string | null;
+  pressName?: string | null;
+  pressRole?: string | null;
+  pressEmail?: string | null;
+  pressPhone?: string | null;
+  /**
+   * Shown as “Out of hours” in the Media centre press band. Leave empty to hide.
+   */
+  pressOutOfHours?: string | null;
+  hireRates?: string | null;
+  rateCard?: (number | null) | Media;
+  /**
+   * The line under the logo in the footer.
+   */
+  summary?: string | null;
   registeredIn?: string | null;
   companyNumber?: string | null;
   privacyPolicyUrl?: string | null;
@@ -882,54 +1114,35 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * The donate panel on “Get involved”. Payments happen on your giving page (Stripe Payment Link, JustGiving, etc.), not on this website.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "donations".
- */
-export interface Donation {
-  id: number;
-  amounts?:
-    | {
-        /**
-         * e.g. “£10”.
-         */
-        label: string;
-        /**
-         * What this amount pays for.
-         */
-        impact: string;
-        id?: string | null;
-      }[]
-    | null;
-  monthlyUrl?: string | null;
-  oneOffUrl?: string | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
-  slides?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        body?: T;
-        image?: T;
-        id?: T;
-      };
-  autoplaySeconds?: T;
-  steps?:
+  heroEyebrow?: T;
+  heroTitle?: T;
+  heroBody?: T;
+  heroImage?: T;
+  approachImage?: T;
+  approach?:
     | T
     | {
         title?: T;
         body?: T;
         id?: T;
       };
-  visitImage?: T;
+  quote?:
+    | T
+    | {
+        text?: T;
+        name?: T;
+        role?: T;
+      };
+  volunteerBenefits?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -968,7 +1181,25 @@ export interface AboutPageSelect<T extends boolean = true> {
         colour?: T;
         id?: T;
       };
-  storyImage?: T;
+  atAGlance?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  governance?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-page_select".
+ */
+export interface MediaPageSelect<T extends boolean = true> {
+  boilerplate?: T;
+  mediaKit?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -992,30 +1223,22 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   saturdayOpen?: T;
   saturdayClose?: T;
   peopleSupported?: T;
+  figuresYear?: T;
   volunteers?: T;
-  volunteerHours?: T;
+  partnerOrganisations?: T;
+  surplusReinvested?: T;
+  pressName?: T;
+  pressRole?: T;
+  pressEmail?: T;
+  pressPhone?: T;
+  pressOutOfHours?: T;
+  hireRates?: T;
+  rateCard?: T;
+  summary?: T;
   registeredIn?: T;
   companyNumber?: T;
   privacyPolicyUrl?: T;
   photoCredit?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "donations_select".
- */
-export interface DonationsSelect<T extends boolean = true> {
-  amounts?:
-    | T
-    | {
-        label?: T;
-        impact?: T;
-        id?: T;
-      };
-  monthlyUrl?: T;
-  oneOffUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

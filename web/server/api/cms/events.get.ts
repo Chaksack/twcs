@@ -1,24 +1,14 @@
-export default cachedCms('cms-events', async (): Promise<CmsEvent[]> => {
-  // Everything that hasn't finished yet (events without an end time count until their start day ends).
-  const now = new Date()
-  const startOfToday = new Date(now)
-  startOfToday.setUTCHours(0, 0, 0, 0)
-  const res = await cmsGet<any>('/events', {
-    ...all,
-    sort: 'start',
-    where: {
-      or: [{ end: { greater_than_equal: now.toISOString() } }, { start: { greater_than_equal: startOfToday.toISOString() } }],
-    },
-  })
-  return res.docs.map((e: any) => ({
-    id: e.id,
-    title: e.title,
-    category: e.category,
-    featured: Boolean(e.featured),
-    start: e.start,
-    end: e.end,
-    venue: e.venue,
-    description: e.description,
-    image: toImg(e.image, 'card'),
-  }))
+export default cachedCms('cms-events', async (): Promise<EventsData> => {
+  const res = await cmsGet<any>('/events', { ...all, sort: 'start' })
+  const now = Date.now()
+  const events: CmsEvent[] = res.docs.map(toEvent)
+  // An event stays “upcoming” until it ends (or two hours after it starts, if no end is set).
+  const until = (e: CmsEvent) => (e.end ? new Date(e.end).getTime() : new Date(e.start).getTime() + 2 * 3600_000)
+  return {
+    upcoming: events.filter((e) => until(e) >= now),
+    past: events
+      .filter((e) => until(e) < now)
+      .reverse()
+      .slice(0, 3),
+  }
 })

@@ -9,7 +9,7 @@ export const TeamMembers: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'role', 'group'],
     group: 'Content',
-    description: 'Staff and directors on the “Our team” page. Drag to reorder.',
+    description: 'Leadership, staff and directors on the “Our team” page. Drag to reorder.',
   },
   access: { read: anyone },
   fields: [
@@ -21,10 +21,17 @@ export const TeamMembers: CollectionConfig = {
       required: true,
       defaultValue: 'staff',
       options: [
-        { label: 'Staff team', value: 'staff' },
+        { label: 'Senior leadership', value: 'leadership' },
+        { label: 'Delivery team', value: 'staff' },
         { label: 'Board of directors', value: 'board' },
       ],
     },
+    {
+      name: 'area',
+      type: 'text',
+      admin: { description: 'e.g. “Advice and guidance”, or a director’s professional background.' },
+    },
+    { name: 'email', type: 'email' },
     { name: 'bio', type: 'textarea' },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     colourField(),

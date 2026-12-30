@@ -8,7 +8,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en-GB' },
-      title: 'TWCS — Together We Can Support',
+      title: 'TWCShub — Together We Can Support',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#1B2A41' },
@@ -38,13 +38,17 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // Old addresses from the previous site.
+    '/get-involved': { redirect: { to: '/#volunteer', statusCode: 301 } },
+    '/contact': { redirect: { to: '/#contact', statusCode: 301 } },
     // Pages are rendered on Vercel and refreshed in the background, so
     // edits in the CMS appear within a few minutes without a redeploy.
     '/': { isr: 300 },
-    '/events': { isr: 300 },
-    '/get-involved': { isr: 300 },
     '/about': { isr: 300 },
+    '/events': { isr: 300 },
     '/team': { isr: 300 },
-    '/contact': { isr: 300 },
+    '/blog': { isr: 300 },
+    '/blog/**': { isr: 300 },
+    '/media': { isr: 300 },
   },
 })

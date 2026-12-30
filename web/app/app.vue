@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ titleTemplate: (t?: string) => (t ? `${t} · TWCS` : 'TWCS — Together We Can Support') })
+useHead({ titleTemplate: (t?: string) => (t ? `${t} · TWCShub` : 'TWCShub — Together We Can Support') })
 </script>
 
 <template>

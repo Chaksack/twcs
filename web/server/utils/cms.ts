@@ -21,7 +21,9 @@ export async function cmsGet<T = any>(path: string, query: Record<string, unknow
 export async function cmsCreate(collection: string, data: Record<string, unknown>) {
   const { payloadUrl, payloadApiKey } = useRuntimeConfig()
   if (!payloadApiKey) throw createError({ statusCode: 500, statusMessage: 'Form submissions are not configured' })
-  return $fetch(`${payloadUrl}/api/${collection}`, {
+  // A plain string, so Nitro's typed routes don't mistake this for one of our own GET routes.
+  const url: string = `${payloadUrl}/api/${collection}`
+  return $fetch(url, {
     method: 'POST',
     headers: { Authorization: `users API-Key ${payloadApiKey}` },
     body: data,

@@ -1,5 +1,5 @@
 export default cachedCms('cms-site', async (): Promise<SiteSettings> => {
-  const s = await cmsGet<any>('/globals/site-settings', { depth: 0 })
+  const s = await cmsGet<any>('/globals/site-settings', { depth: 1 })
   return {
     streetAddress: s.streetAddress,
     townPostcode: s.townPostcode,
@@ -15,8 +15,18 @@ export default cachedCms('cms-site', async (): Promise<SiteSettings> => {
     saturdayOpen: s.saturdayOpen || '09:00',
     saturdayClose: s.saturdayClose || '13:00',
     peopleSupported: s.peopleSupported,
+    figuresYear: s.figuresYear,
     volunteers: s.volunteers,
-    volunteerHours: s.volunteerHours,
+    partnerOrganisations: s.partnerOrganisations,
+    surplusReinvested: s.surplusReinvested,
+    summary: s.summary,
+    pressName: s.pressName,
+    pressRole: s.pressRole,
+    pressEmail: s.pressEmail,
+    pressPhone: s.pressPhone,
+    pressOutOfHours: s.pressOutOfHours,
+    hireRates: s.hireRates,
+    rateCardUrl: fileUrl(s.rateCard) || null,
     registeredIn: s.registeredIn,
     companyNumber: s.companyNumber,
     privacyPolicyUrl: s.privacyPolicyUrl,

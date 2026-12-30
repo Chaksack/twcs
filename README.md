@@ -1,4 +1,4 @@
-# TWCS — Together We Can Support · Website
+# TWCShub (Together We Can Support) · Website
 
 Two apps, both hosted on Vercel:
 
@@ -14,21 +14,36 @@ within a few minutes, without redeploying.
 ```
 Visitor ──▶ web (Nuxt, Vercel) ──/api/cms/*──▶ cms (Payload, Vercel) ──▶ Neon Postgres
                     │                                   └──────────────▶ Vercel Blob (photos, PDFs)
-                    └──/api/forms/* (API key)──▶ cms  (volunteer, contact, newsletter inbox)
+                    └──/api/forms/* (API key)──▶ cms  (volunteer and newsletter inbox)
 ```
+
+## Pages
+
+| Path | What |
+| --- | --- |
+| `/` | Home: hero, programmes, approach, partners, news, volunteer sign-up form |
+| `/about` | Mission and vision, who we are, values, milestones, governance and reports |
+| `/events` | Featured event, upcoming events with filters, past events, venue hire; `/api/calendar.ics` is the subscribable calendar |
+| `/team` | Leadership, delivery team, board of directors, vacancies |
+| `/blog` and `/blog/<slug>` | Stories with topic filter and search; full articles with contents, share links and related stories |
+| `/media` | Press releases, coverage, approved description, key facts, brand and photo downloads, press contact |
+
+Contact details live in the footer (`#contact`) on every page. Old links redirect permanently:
+`/get-involved` → `/#volunteer` and `/contact` → `/#contact`.
 
 ## What editors can change (CMS)
 
-- **Pages → Home page:** hero slideshow (photos and text), “How it works” steps, “Visit the hub” photo
-- **Pages → About page:** intro, purpose/what we do/promise, “Why a CIC?”, the five values (also used on the home page), story timeline
-- **Content:** events, weekly sessions (“What’s on”), support options (“What would help right now?”), team members, volunteer roles, partners, reports (PDFs), media
-- **Settings → Site settings:** address, phone, email, opening hours (drives the “Open now” badge), impact numbers, legal footer
-- **Settings → Donations:** amounts, what each pays for, and links to your giving pages
-- **Inbox:** volunteer applications, contact messages, newsletter sign-ups
+- **Pages → Home page:** hero text and photo, “Our approach” steps and photo, the quote, volunteer benefits
+- **Pages → About page:** intro, mission, vision, “Who we are”, values, milestones, at-a-glance facts, governance
+- **Pages → Media page:** the approved description for editors and the media kit ZIP
+- **Content:** programmes, events, blog posts (rich text with pull quotes, stats and photos), team members and vacancies, partners, reports and policies (PDFs), press releases, coverage, brand assets and press photos, media
+- **Settings → Site settings:** address, phone, email, opening hours, impact numbers, press contact (including the out-of-hours number), venue hire rates and rate card, legal footer
+- **Inbox:** volunteer applications, contact messages (kept from the old site), newsletter sign-ups
 
-Lists marked “Drag to reorder” can be reordered in the admin.
+Lists marked “Drag to reorder” can be reordered in the admin. A blog post is hidden from the site until its
+published date.
 
-Section headings and short fixed copy (e.g. “What would help right now?”) live in the Vue pages in `web/app/pages/`.
+Section headings and short fixed copy live in the Vue pages in `web/app/pages/`.
 
 ## Run locally
 
@@ -113,11 +128,28 @@ pnpm migrate:create describe-the-change   # commit the new file in src/migration
 
 Locally the database schema updates itself in dev mode. Production applies the migration on the next deploy.
 
+## Upgrading the live site to the redesign
+
+The redesign ships one migration, `cms/src/migrations/20261230_140153_redesign.ts`. It **drops** the old
+Donations settings and the Sessions, Support needs and Volunteer roles lists (with their data), and the home
+page's slideshow and steps. It keeps every inbox (volunteer applications, contact messages, newsletter
+sign-ups), plus events, team members, partners, reports and media.
+
+Deploy in this order:
+
+1. **CMS first.** The build runs `payload migrate`, which applies the migration.
+2. **Content.** Run the seed against production (as in “Deploy to Vercel” above), or push your local content
+   with `scripts/push-content.mjs`. The seed only fills what is empty: it adds programmes, posts, press
+   releases, coverage and brand assets, and fills empty page and settings fields. Lists that already have
+   entries (events, team, partners, reports) are left as they are, so check team groups (Leadership,
+   Programme staff, Board) and event categories in the admin.
+3. **Website last.**
+
 ## Before launch
 
-- Replace every `[placeholder]` in the CMS: address, phone, numbers, team names and headshots, story years, donation amounts.
-- Set the donation page links (Settings → Donations). Until they are set, “Give …” goes to the contact page.
-- Replace the sample events with your real programme.
+- Replace every `[placeholder]` in the CMS: address, phone, numbers, team names and headshots, milestone years, press contact.
+- Replace the sample events, blog posts, press releases, coverage and photos with your own (credit photos as required).
+- Upload the venue hire rate card and the media kit ZIP if you have them; their buttons stay hidden until you do.
 - Add an email adapter to Payload if you want an email when a form comes in (submissions are in the CMS **Inbox** either way).
 - Add a privacy policy URL (Site settings → Legal and footer).
 # twcs
